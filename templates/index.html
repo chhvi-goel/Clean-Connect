@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanConnect - AI-Powered Environmental Collaboration</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="ph ph-leaf-fill"></i>
+                <span>CleanConnect</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="ph ph-squares-four"></i> Dashboard</li>
+                <li data-tab="map"><i class="ph ph-map-pin"></i> Priority Map</li>
+                <li data-tab="report"><i class="ph ph-camera"></i> Report Waste</li>
+                <li data-tab="drives"><i class="ph ph-users"></i> Cleaning Drives</li>
+            </ul>
+            <div class="user-profile">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=DemoUser" alt="User">
+                <div class="user-info">
+                    <span class="name">Demo User</span>
+                    <span class="points" id="nav-points">150 Pts • Level 3</span>
+                </div>
+            </div>
+            <!-- Voice Assistant Button -->
+            <button id="voice-btn" class="voice-btn" title="Voice Assistant">
+                <i class="ph ph-microphone"></i>
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <header class="section-header">
+                    <h1>Impact Dashboard</h1>
+                    <p>Track our collective environmental footprint.</p>
+                </header>
+                
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i class="ph ph-trash"></i></div>
+                        <div class="stat-details">
+                            <h3>Total Waste Cleaned</h3>
+                            <p class="stat-value"><span id="stat-waste">0</span> kg</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i class="ph ph-cloud-sun"></i></div>
+                        <div class="stat-details">
+                            <h3>CO₂ Reduction</h3>
+                            <p class="stat-value"><span id="stat-co2">0</span> kg</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i class="ph ph-users-three"></i></div>
+                        <div class="stat-details">
+                            <h3>Active Drives</h3>
+                            <p class="stat-value" id="stat-drives">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass highlight">
+                        <div class="stat-icon"><i class="ph ph-medal"></i></div>
+                        <div class="stat-details">
+                            <h3>Your Impact Points</h3>
+                            <p class="stat-value" id="stat-points">150</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-widgets">
+                    <div class="widget glass">
+                        <h2>Recent Activity</h2>
+                        <ul class="activity-list" id="activity-list">
+                            <li><i class="ph ph-check-circle"></i> Loading activities...</li>
+                        </ul>
+                    </div>
+                    <div class="widget glass leaderboard-widget">
+                        <h2>Leaderboard</h2>
+                        <ul class="leaderboard-list">
+                            <li class="rank-1"><span>1. Sarah J.</span> <span>2450 pts</span></li>
+                            <li class="rank-2"><span>2. Mark D.</span> <span>1890 pts</span></li>
+                            <li class="rank-3"><span>3. Demo User</span> <span>150 pts</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Priority Map Tab -->
+            <section id="map" class="tab-content">
+                <header class="section-header">
+                    <h1>AI Priority Map</h1>
+                    <p>Live heatmaps and reported locations. High priority areas are in red.</p>
+                </header>
+                <div class="map-container glass">
+                    <div id="leaflet-map"></div>
+                </div>
+            </section>
+
+            <!-- Report Waste Tab -->
+            <section id="report" class="tab-content">
+                <header class="section-header">
+                    <h1>Report an Issue</h1>
+                    <p>Upload a photo of waste. Our AI will analyze it and pinpoint the location.</p>
+                </header>
+                <div class="form-container glass">
+                    <div class="upload-area" id="upload-area">
+                        <i class="ph ph-cloud-arrow-up"></i>
+                        <p>Click or drag an image here to upload</p>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                        <img id="preview-image" style="display: none; max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px;">
+                    </div>
+                    
+                    <button id="submit-report" class="btn primary-btn disabled">
+                        <i class="ph ph-magic-wand"></i> Analyze & Report
+                    </button>
+
+                    <div id="ai-analysis-result" class="ai-result hidden">
+                        <h3>AI Analysis Complete</h3>
+                        <div class="result-tags">
+                            <span class="tag severity" id="res-severity">Severity: High</span>
+                            <span class="tag type" id="res-type">Type: Plastic</span>
+                        </div>
+                        <p>Location acquired via geo-tag. +10 Points awarded!</p>
+                        <button class="btn secondary-btn" id="btn-create-drive">Create a Cleaning Drive Here</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cleaning Drives Tab -->
+            <section id="drives" class="tab-content">
+                <header class="section-header">
+                    <h1>Community Drives</h1>
+                    <p>Join an active drive or fundraise for resources.</p>
+                </header>
+                <div class="drives-grid" id="drives-list">
+                    <!-- Drives populated by JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="drive-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn">&times;</span>
+            <h2>AI-Assisted Drive Planning</h2>
+            <form id="drive-form">
+                <div class="form-group">
+                    <label>Drive Name</label>
+                    <input type="text" id="drive-title" required placeholder="e.g. Downtown Park Cleanup">
+                </div>
+                <div class="ai-suggestion" id="ai-suggestion-box">
+                    <p><i class="ph ph-robot"></i> AI Suggestion: Based on the severity, we recommend <strong><span id="sug-volunteers">--</span> volunteers</strong> for about <strong><span id="sug-hours">--</span> hours</strong>.</p>
+                </div>
+                <button type="submit" class="btn primary-btn">Launch Drive</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/js/map.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
